@@ -47,10 +47,21 @@ public class UI {
         System.out.println();
         printaPecasCapturadas(capturada);
         System.out.println("Turno:" +  partidaXadrez.getTurno());
-        System.out.println("Aguardando jogador: " + partidaXadrez.getPlayerAtual());
-        if (partidaXadrez.getCheck()) {
-            System.out.println("XEQUE!");
+        if (!partidaXadrez.getXequemate()) {
+
+
+            System.out.println("Aguardando jogador: " + partidaXadrez.getPlayerAtual());
+            if (partidaXadrez.getCheck()) {
+                System.out.println("XEQUE!");
+            }
+
+
+        } else {
+            System.out.println("XEQUEMATE!");
+            System.out.println("vencedor: " + partidaXadrez.getPlayerAtual());
         }
+
+
 
     }
 

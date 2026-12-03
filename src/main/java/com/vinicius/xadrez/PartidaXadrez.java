@@ -17,6 +17,7 @@ public class PartidaXadrez {
     private Tabuleiro tabuleiro;
 
     private boolean check; // padrao comecar com false
+    private boolean xequemate;
 
     private List<Peca> pecaNoTabuleiro;
     private List<Peca> pecasCapturadas;
@@ -40,6 +41,10 @@ public class PartidaXadrez {
 
     public boolean getCheck() {
         return check;
+    }
+
+    public  boolean getXequemate() {
+        return xequemate;
     }
 
     // print tabuleiro
@@ -76,6 +81,9 @@ public class PartidaXadrez {
         check = (testeCheck(oponente(playerAtual))) ? true : false;
 
 
+        if (testeXequeMate(oponente(playerAtual))) {
+            xequemate = true;
+        }
         proximoTurno();
         return (PecaXadrez) pecaCapturada;
     }
@@ -156,6 +164,34 @@ public class PartidaXadrez {
             }
         }
         return false;
+    }
+
+    private boolean testeXequeMate(Cores c) {
+        if (!testeCheck(c)) {
+            return false;
+        }
+
+        List<Peca> lista = pecaNoTabuleiro.stream().filter( x -> ( (PecaXadrez)x).getCores() == oponente(c)).toList();
+        for (Peca p : lista) {
+            boolean[][] mat = p.movimentosPossiveis();
+            for (int i = 0; i< tabuleiro.getLinhas(); i++){
+                for (int j = 0; j< tabuleiro.getColunas(); j++){
+                    if (mat[i][j] == true) {
+                        Posicao origem = ((PecaXadrez) p).getXadrezPosicao().paraPosicao();
+                        Posicao destino = new Posicao(i,j);
+                        Peca pecaCapturada = realizaMovimento(origem,destino);
+                        boolean testecheck  = testeCheck(c);
+                        desfazerMovimento(origem,destino, pecaCapturada);
+                        if (!testecheck) {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+
+
     }
 
     private void conversorDePosicao(char coluna, int linha , PecaXadrez peca ) {

@@ -17,7 +17,7 @@ public class Program {
         PartidaXadrez partidaXadrez = new PartidaXadrez();
         List<PecaXadrez> capturada = new ArrayList<>();
 
-        while (true) {
+        while (!partidaXadrez.getXequemate()) {
                 try {
                     UI.clearScreen();
                     UI.printaPartida(partidaXadrez, capturada); // cria classe User Interface pra print do tabuleiro
@@ -43,6 +43,8 @@ public class Program {
                     sc.nextLine();
                 }
         }
+        UI.clearScreen();
+        UI.printaPartida(partidaXadrez, capturada);
 
 
     }
