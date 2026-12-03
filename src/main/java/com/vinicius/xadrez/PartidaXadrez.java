@@ -7,16 +7,24 @@ import com.vinicius.jogoTabuleiro.Tabuleiro;
 import com.vinicius.xadrez.pecas.Rei;
 import com.vinicius.xadrez.pecas.Torre;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class PartidaXadrez {
 
     private Cores playerAtual;
     private int turno;
     private Tabuleiro tabuleiro;
 
+    private List<Peca> pecaNoTabuleiro;
+    private List<Peca> pecasCapturadas;
+
     public PartidaXadrez() {
         tabuleiro = new Tabuleiro(8, 8);
         turno = 1;
         playerAtual = Cores.BRANCO;
+        pecaNoTabuleiro = new ArrayList<Peca>();
+        pecasCapturadas = new ArrayList<Peca>();
         inicializaPecas();
     }
 
@@ -84,6 +92,11 @@ public class PartidaXadrez {
         Peca pecaCapturada = tabuleiro.removePeca(finall);
 
         tabuleiro.lugarPeca(p ,finall);
+
+        if (pecaCapturada != null) {
+            pecaNoTabuleiro.remove(pecaCapturada);
+            pecasCapturadas.add(pecaCapturada);
+        }
         return pecaCapturada;
     }
 
@@ -95,6 +108,7 @@ public class PartidaXadrez {
 
     private void conversorDePosicao(char coluna, int linha , PecaXadrez peca ) {
         tabuleiro.lugarPeca(peca , new XadrezPosicao(coluna, linha).paraPosicao());
+        pecaNoTabuleiro.add(peca);
     }
 
     private void inicializaPecas(){

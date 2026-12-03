@@ -6,7 +6,9 @@ import com.vinicius.xadrez.PartidaXadrez;
 import com.vinicius.xadrez.PecaXadrez;
 import com.vinicius.xadrez.XadrezPosicao;
 
+import java.util.Arrays;
 import java.util.InputMismatchException;
+import java.util.List;
 import java.util.Scanner;
 
 //Classe de interaface com metodo de print do tabuleiro
@@ -40,9 +42,10 @@ public class UI {
     }
 
 
-    public static void printaPartida(PartidaXadrez partidaXadrez) {
+    public static void printaPartida(PartidaXadrez partidaXadrez, List<PecaXadrez> capturada) {
         printTabuleiro(partidaXadrez.getPeca());
         System.out.println();
+        printaPecasCapturadas(capturada);
         System.out.println("Turno:" +  partidaXadrez.getTurno());
         System.out.println("Aguardando jogador: " + partidaXadrez.getPlayerAtual());
 
@@ -100,4 +103,20 @@ public class UI {
         }
         System.out.print(" ");
     }
+
+    private static void printaPecasCapturadas (List<PecaXadrez> pecasCapturadas) {
+        List<PecaXadrez> brancasCapturaddas = pecasCapturadas.stream().filter( x -> x.getCores() == Cores.BRANCO).toList();
+        List<PecaXadrez> pretasCapturaddas = pecasCapturadas.stream().filter( x -> x.getCores() == Cores.PRETO).toList();
+        System.out.println("pecas capturadas:");
+        System.out.print("pecas brancas:");
+        System.out.println(ANSI_WHITE);
+        System.out.print(Arrays.toString(brancasCapturaddas.toArray()));
+        System.out.println(ANSI_RESET);
+        System.out.print("pecas pretas:");
+        System.out.println(ANSI_YELLOW);
+        System.out.print(Arrays.toString(pretasCapturaddas.toArray()));
+        System.out.println(ANSI_RESET);
+
+    }
+
 }
