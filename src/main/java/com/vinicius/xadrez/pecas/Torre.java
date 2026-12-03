@@ -62,8 +62,6 @@ public class Torre extends PecaXadrez {
             mat[p.getLinha()][p.getColuna()] = true;
         }
 
-
-
         return mat;
     }
 
