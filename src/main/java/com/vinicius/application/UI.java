@@ -48,6 +48,9 @@ public class UI {
         printaPecasCapturadas(capturada);
         System.out.println("Turno:" +  partidaXadrez.getTurno());
         System.out.println("Aguardando jogador: " + partidaXadrez.getPlayerAtual());
+        if (partidaXadrez.getCheck()) {
+            System.out.println("XEQUE!");
+        }
 
     }
 
@@ -116,7 +119,6 @@ public class UI {
         System.out.println(ANSI_YELLOW);
         System.out.print(Arrays.toString(pretasCapturaddas.toArray()));
         System.out.println(ANSI_RESET);
-
     }
 
 }

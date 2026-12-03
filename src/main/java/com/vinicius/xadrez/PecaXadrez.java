@@ -17,6 +17,10 @@ public abstract class PecaXadrez extends Peca {
         return cores;
     }
 
+    public XadrezPosicao getXadrezPosicao() {
+        return XadrezPosicao.dePosicao(posicao);
+    }
+
     protected boolean haPecaAdversariaAqui(Posicao posicao) {
         PecaXadrez p = (PecaXadrez) getTabuleiro().getPecas(posicao);
         return p != null &&p.getCores() != cores;

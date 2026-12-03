@@ -16,6 +16,8 @@ public class PartidaXadrez {
     private int turno;
     private Tabuleiro tabuleiro;
 
+    private boolean check; // padrao comecar com false
+
     private List<Peca> pecaNoTabuleiro;
     private List<Peca> pecasCapturadas;
 
@@ -34,6 +36,10 @@ public class PartidaXadrez {
 
     public int getTurno() {
         return turno;
+    }
+
+    public boolean getCheck() {
+        return check;
     }
 
     // print tabuleiro
@@ -60,8 +66,16 @@ public class PartidaXadrez {
         //serve pra validar se a posicao de origem existe
         validaPosicaoDeOrigem(origem);
         validaPosicaoFinal(origem, finall);
-
         Peca pecaCapturada = realizaMovimento(origem, finall);
+
+        if (testeCheck(playerAtual)) {
+            desfazerMovimento(origem, finall, pecaCapturada);
+            throw new XadrezException("vc nao pode se colocar em xeque");
+        }
+
+        check = (testeCheck(oponente(playerAtual))) ? true : false;
+
+
         proximoTurno();
         return (PecaXadrez) pecaCapturada;
     }
@@ -100,10 +114,48 @@ public class PartidaXadrez {
         return pecaCapturada;
     }
 
+    private void desfazerMovimento(Posicao origem, Posicao finall, Peca pecaCapturada) {
+        Peca p = tabuleiro.removePeca(finall);
+        tabuleiro.lugarPeca(p, origem);
+
+        if (pecaCapturada != null) {
+            tabuleiro.lugarPeca(pecaCapturada, finall);
+            pecasCapturadas.remove(pecaCapturada);
+            pecaNoTabuleiro.remove(pecaCapturada);
+        }
+
+    }
+
     private void proximoTurno() {
         turno++;
         playerAtual = (playerAtual == Cores.BRANCO ) ? Cores.PRETO : Cores.BRANCO; // ternario pra alterar a cor ao passar os turnos
                                                                                    // é simples mas funciona e é facil de implementar e alterar
+    }
+
+    private Cores oponente(Cores c) {
+        return (c == Cores.BRANCO) ? Cores.PRETO : Cores.BRANCO;
+    }
+
+    private PecaXadrez rei(Cores c) {
+        List<Peca> list = pecaNoTabuleiro.stream().filter( x -> ( (PecaXadrez)x).getCores() == c).toList();
+        for (Peca p : list) {
+            if (p instanceof Rei) {
+                return (PecaXadrez) p;
+            }
+        }
+        throw new IllegalStateException("Nao tem" + c + " rei no tabuleiro");
+    }
+
+    private boolean testeCheck(Cores c) {
+        Posicao posicaoRei = rei(c).getXadrezPosicao().paraPosicao();
+        List<Peca> pecasOponentes = pecaNoTabuleiro.stream().filter( x -> ( (PecaXadrez)x).getCores() == oponente(c)).toList();
+        for (Peca p : pecasOponentes) {
+            boolean[][] mat = p.movimentosPossiveis();
+            if (mat[posicaoRei.getLinha()][posicaoRei.getColuna()] == true) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void conversorDePosicao(char coluna, int linha , PecaXadrez peca ) {
