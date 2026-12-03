@@ -2,6 +2,7 @@ package com.vinicius.application;
 
 
 import com.vinicius.xadrez.Cores;
+import com.vinicius.xadrez.PartidaXadrez;
 import com.vinicius.xadrez.PecaXadrez;
 import com.vinicius.xadrez.XadrezPosicao;
 
@@ -36,6 +37,15 @@ public class UI {
     public static void clearScreen() {
         System.out.print("\033[H\033[2J");
         System.out.flush();
+    }
+
+
+    public static void printaPartida(PartidaXadrez partidaXadrez) {
+        printTabuleiro(partidaXadrez.getPeca());
+        System.out.println();
+        System.out.println("Turno:" +  partidaXadrez.getTurno());
+        System.out.println("Aguardando jogador: " + partidaXadrez.getPlayerAtual());
+
     }
 
     public static XadrezPosicao lePosicaoXadrez(Scanner sc) {

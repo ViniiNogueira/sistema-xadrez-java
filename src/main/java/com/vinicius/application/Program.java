@@ -17,7 +17,7 @@ public class Program {
         while (true) {
                 try {
                     UI.clearScreen();
-                    UI.printTabuleiro(partidaXadrez.getPeca()); // cria classe User Interface pra print do tabuleiro
+                    UI.printaPartida(partidaXadrez); // cria classe User Interface pra print do tabuleiro
                     System.out.println();
                     System.out.println("Digite a posicao de origem");
                     XadrezPosicao origem = UI.lePosicaoXadrez(sc);

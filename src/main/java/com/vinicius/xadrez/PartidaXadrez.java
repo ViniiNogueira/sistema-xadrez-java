@@ -9,11 +9,23 @@ import com.vinicius.xadrez.pecas.Torre;
 
 public class PartidaXadrez {
 
+    private Cores playerAtual;
+    private int turno;
     private Tabuleiro tabuleiro;
 
     public PartidaXadrez() {
         tabuleiro = new Tabuleiro(8, 8);
+        turno = 1;
+        playerAtual = Cores.BRANCO;
         inicializaPecas();
+    }
+
+    public Cores getPlayerAtual() {
+        return playerAtual;
+    }
+
+    public int getTurno() {
+        return turno;
     }
 
     // print tabuleiro
@@ -42,6 +54,7 @@ public class PartidaXadrez {
         validaPosicaoFinal(origem, finall);
 
         Peca pecaCapturada = realizaMovimento(origem, finall);
+        proximoTurno();
         return (PecaXadrez) pecaCapturada;
     }
 
@@ -53,6 +66,10 @@ public class PartidaXadrez {
 
         if (!tabuleiro.getPecas(posicao).haMovimentosPossiveis()) {
             throw new XadrezException("nao existe movimentos possiveis para a peça escolhida");
+        }
+
+        if (playerAtual != ((PecaXadrez) tabuleiro.getPecas(posicao)).getCores()) {
+            throw  new XadrezException("A peca escolhida nao é sua!");
         }
     }
 
@@ -68,6 +85,12 @@ public class PartidaXadrez {
 
         tabuleiro.lugarPeca(p ,finall);
         return pecaCapturada;
+    }
+
+    private void proximoTurno() {
+        turno++;
+        playerAtual = (playerAtual == Cores.BRANCO ) ? Cores.PRETO : Cores.BRANCO; // ternario pra alterar a cor ao passar os turnos
+                                                                                   // é simples mas funciona e é facil de implementar e alterar
     }
 
     private void conversorDePosicao(char coluna, int linha , PecaXadrez peca ) {
