@@ -43,7 +43,6 @@ public class Peao extends PecaXadrez {
             }
 
         } else {
-
             p.setValores(posicao.getLinha() + 1 ,  posicao.getColuna());
             if (getTabuleiro().posicaoexiste(p) && !getTabuleiro().AquiTemUmaPeca(p)) {
                 mat[p.getLinha()][p.getColuna()] = true;

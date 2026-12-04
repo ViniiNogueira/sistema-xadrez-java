@@ -204,6 +204,7 @@ public class PartidaXadrez {
         conversorDePosicao('a', 1, new Torre(tabuleiro, Cores.BRANCO));
         conversorDePosicao('b', 1, new Cavalo(tabuleiro, Cores.BRANCO));
         conversorDePosicao('c', 1, new Bispo(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('d', 1, new Rainha(tabuleiro, Cores.BRANCO));
         conversorDePosicao('e', 1, new Rei(tabuleiro, Cores.BRANCO));
         conversorDePosicao('f', 1, new Bispo(tabuleiro, Cores.BRANCO));
         conversorDePosicao('g', 1, new Cavalo(tabuleiro, Cores.BRANCO));
@@ -220,6 +221,7 @@ public class PartidaXadrez {
         conversorDePosicao('a', 8, new Torre(tabuleiro, Cores.PRETO));
         conversorDePosicao('b', 8, new Cavalo(tabuleiro, Cores.PRETO));
         conversorDePosicao('c', 8, new Bispo(tabuleiro, Cores.PRETO));
+        conversorDePosicao('d', 8, new Rainha(tabuleiro, Cores.PRETO));
         conversorDePosicao('e', 8, new Rei(tabuleiro, Cores.PRETO));
         conversorDePosicao('f', 8, new Bispo(tabuleiro, Cores.PRETO));
         conversorDePosicao('g', 8, new Cavalo(tabuleiro, Cores.PRETO));

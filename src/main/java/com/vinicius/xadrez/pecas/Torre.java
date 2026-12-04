@@ -21,13 +21,13 @@ public class Torre extends PecaXadrez {
 
         Posicao p = new  Posicao(0, 0);
 
-
         // para cima
         p.setValores(posicao.getLinha() -1, posicao.getColuna());
         while (getTabuleiro().posicaoexiste(p) && !getTabuleiro().AquiTemUmaPeca(p)) {
             mat[p.getLinha()][p.getColuna()] = true;
             p.setLinha(p.getLinha() -1);
         }
+
         if (getTabuleiro().posicaoexiste(p) && haPecaAdversariaAqui(p)) {
             mat[p.getLinha()][p.getColuna()] = true;
         }
@@ -48,6 +48,7 @@ public class Torre extends PecaXadrez {
             mat[p.getLinha()][p.getColuna()] = true;
             p.setColuna(p.getColuna() +1);
         }
+
         if (getTabuleiro().posicaoexiste(p) && haPecaAdversariaAqui(p)) {
             mat[p.getLinha()][p.getColuna()] = true;
         }
@@ -58,6 +59,7 @@ public class Torre extends PecaXadrez {
             mat[p.getLinha()][p.getColuna()] = true;
             p.setLinha(p.getLinha() +1);
         }
+
         if (getTabuleiro().posicaoexiste(p) && haPecaAdversariaAqui(p)) {
             mat[p.getLinha()][p.getColuna()] = true;
         }
