@@ -7,6 +7,11 @@ import com.vinicius.xadrez.PecaXadrez;
 
 public class Bispo extends PecaXadrez {
 
+    /*
+    * Bispo anda somente nas diagonais
+    *  dps quero tentar fazer a mov. de uma forma mais simples
+    *  talvez percorrer e verificar se as posicoes sao iguas
+    * */
     public Bispo(Tabuleiro tabuleiro, Cores color) {
         super(tabuleiro, color);
     }
