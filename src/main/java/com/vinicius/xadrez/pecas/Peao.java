@@ -55,7 +55,7 @@ public class Peao extends PecaXadrez {
                         && haPecaAdversariaAqui(posicaoEsquerda)
                         && getTabuleiro().getPecas(posicaoEsquerda) == partidaXadrez.getEnPassant()) {
 
-                    mat[p.getLinha() - 1][p.getColuna()] = true;
+                    mat[posicaoEsquerda.getLinha() - 1][posicaoEsquerda.getColuna()] = true; // linha 58
                 }
 
                 // teste para o lado direito
@@ -64,7 +64,7 @@ public class Peao extends PecaXadrez {
                         && haPecaAdversariaAqui(posicaoDireita)
                         && getTabuleiro().getPecas(posicaoDireita) == partidaXadrez.getEnPassant()) {
 
-                    mat[p.getLinha() - 1][p.getColuna()] = true;
+                    mat[posicaoDireita.getLinha() - 1][posicaoDireita.getColuna()] = true;
                 }
             }
 
@@ -103,7 +103,7 @@ public class Peao extends PecaXadrez {
                         && haPecaAdversariaAqui(posicaoEsquerda)
                         && getTabuleiro().getPecas(posicaoEsquerda) == partidaXadrez.getEnPassant()) {
 
-                    mat[p.getLinha() + 1][p.getColuna()] = true;
+                    mat[posicaoEsquerda.getLinha() + 1][posicaoEsquerda.getColuna()] = true;
                 }
 
                 // teste para o lado direito
@@ -112,11 +112,9 @@ public class Peao extends PecaXadrez {
                         && haPecaAdversariaAqui(posicaoDireita)
                         && getTabuleiro().getPecas(posicaoDireita) == partidaXadrez.getEnPassant()) {
 
-                    mat[p.getLinha() + 1][p.getColuna()] = true;
+                    mat[posicaoDireita.getLinha() + 1][posicaoDireita.getColuna()] = true;
                 }
             }
-
-
         }
         return mat;
     }

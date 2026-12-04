@@ -120,7 +120,7 @@ public class PartidaXadrez {
 
     public PecaXadrez alteraPecaPromovida(String tipoPeca) {
         if (promocao == null) {
-            return promocao;
+            throw new IllegalStateException("Nao existe peca para ser promovida");
         }
 
         // veririca se a letra esta dentro dos parametros  (se é bispo, cavalo, torre ou rainha)
@@ -255,10 +255,6 @@ public class PartidaXadrez {
                     posicaoPeao = new Posicao(4 , finall.getColuna());
                 }
                 tabuleiro.lugarPeca(peao, posicaoPeao);
-
-                pecaCapturada = tabuleiro.removePeca(posicaoPeao);
-                pecasCapturadas.add(pecaCapturada);
-                pecaNoTabuleiro.remove(pecaCapturada);
             }
         }
 
@@ -286,7 +282,7 @@ public class PartidaXadrez {
 
     private boolean testeCheck(Cores c) {
         Posicao posicaoRei = rei(c).getXadrezPosicao().paraPosicao();
-        List<Peca> pecasOponentes = pecaNoTabuleiro.stream().filter(x -> ((PecaXadrez) x).getCores() == c).toList();
+        List<Peca> pecasOponentes = pecaNoTabuleiro.stream().filter(x -> ((PecaXadrez) x).getCores() == oponente(c)).toList();
         for (Peca p : pecasOponentes) {
             boolean[][] mat = p.movimentosPossiveis();
             if (mat[posicaoRei.getLinha()][posicaoRei.getColuna()] == true) {
@@ -301,7 +297,7 @@ public class PartidaXadrez {
             return false;
         }
 
-        List<Peca> lista = pecaNoTabuleiro.stream().filter(x -> ((PecaXadrez) x).getCores() == oponente(c)).toList();
+        List<Peca> lista = pecaNoTabuleiro.stream().filter(x -> ((PecaXadrez) x).getCores() == c).toList();
         for (Peca p : lista) {
             boolean[][] mat = p.movimentosPossiveis();
             for (int i = 0; i < tabuleiro.getLinhas(); i++) {
