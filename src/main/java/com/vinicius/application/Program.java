@@ -41,7 +41,12 @@ public class Program {
 
                     if (partidaXadrez.getPromocao() != null) {
                         System.out.println("Entre com a peca (Bispo, Cavalo, Torre ou Rainha B/C/T/Q)");
-                        String tipo = sc.nextLine();
+                        String tipo = sc.nextLine().toUpperCase();
+                        // verifica enquanto o jogador nao digitou a peca certa
+                        while (!tipo.equals("B") && !tipo.equals("C") &&  !tipo.equals("T") && !tipo.equals("Q")){
+                            System.out.println("Valor invalido! Entre com a peca (Bispo, Cavalo, Torre ou Rainha B/C/T/Q)");
+                            tipo = sc.nextLine().toUpperCase();
+                        }
                         partidaXadrez.alteraPecaPromovida(tipo);
                     }
 

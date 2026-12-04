@@ -120,7 +120,7 @@ public class PartidaXadrez {
 
     public PecaXadrez alteraPecaPromovida(String tipoPeca) {
         if (promocao == null) {
-            throw new IllegalArgumentException("Nao ha peça para ser modificada");
+            return promocao;
         }
 
         // veririca se a letra esta dentro dos parametros  (se é bispo, cavalo, torre ou rainha)
