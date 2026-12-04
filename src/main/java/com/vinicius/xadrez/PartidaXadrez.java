@@ -4,6 +4,7 @@ import com.vinicius.Exceptions.XadrezException;
 import com.vinicius.jogoTabuleiro.Peca;
 import com.vinicius.jogoTabuleiro.Posicao;
 import com.vinicius.jogoTabuleiro.Tabuleiro;
+import com.vinicius.xadrez.pecas.Peao;
 import com.vinicius.xadrez.pecas.Rei;
 import com.vinicius.xadrez.pecas.Torre;
 
@@ -110,7 +111,8 @@ public class PartidaXadrez {
     }
 
     private Peca realizaMovimento(Posicao origem, Posicao finall) {
-        Peca p = tabuleiro.removePeca(origem);
+        PecaXadrez p = (PecaXadrez) tabuleiro.removePeca(origem);
+        p.incrementarMovimento();
         Peca pecaCapturada = tabuleiro.removePeca(finall);
 
         tabuleiro.lugarPeca(p ,finall);
@@ -123,7 +125,8 @@ public class PartidaXadrez {
     }
 
     private void desfazerMovimento(Posicao origem, Posicao finall, Peca pecaCapturada) {
-        Peca p = tabuleiro.removePeca(finall);
+        PecaXadrez p = (PecaXadrez) tabuleiro.removePeca(finall);
+        p.subtraiMovimento();
         tabuleiro.lugarPeca(p, origem);
 
         if (pecaCapturada != null) {
@@ -200,19 +203,29 @@ public class PartidaXadrez {
     }
 
     private void inicializaPecas(){
-        conversorDePosicao('c', 1, new Torre(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('c', 2, new Torre(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('d', 2, new Torre(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('e', 2, new Torre(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('e', 1, new Torre(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('d', 1, new Rei(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('a', 1, new Torre(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('e', 1, new Rei(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('h', 1, new Torre(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('a', 2, new Peao(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('b', 2, new Peao(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('c', 2, new Peao(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('d', 2, new Peao(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('e', 2, new Peao(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('f', 2, new Peao(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('g', 2, new Peao(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('h', 2, new Peao(tabuleiro, Cores.BRANCO));
 
-        conversorDePosicao('c', 7, new Torre(tabuleiro, Cores.PRETO));
-        conversorDePosicao('c', 8, new Torre(tabuleiro, Cores.PRETO));
-        conversorDePosicao('d', 7, new Torre(tabuleiro, Cores.PRETO));
-        conversorDePosicao('e', 7, new Torre(tabuleiro, Cores.PRETO));
-        conversorDePosicao('e', 8, new Torre(tabuleiro, Cores.PRETO));
-        conversorDePosicao('d', 8, new Rei(tabuleiro, Cores.PRETO));
+        conversorDePosicao('a', 8, new Torre(tabuleiro, Cores.PRETO));
+        conversorDePosicao('e', 8, new Rei(tabuleiro, Cores.PRETO));
+        conversorDePosicao('h', 8, new Torre(tabuleiro, Cores.PRETO));
+        conversorDePosicao('a', 7, new Peao(tabuleiro, Cores.PRETO));
+        conversorDePosicao('b', 7, new Peao(tabuleiro, Cores.PRETO));
+        conversorDePosicao('c', 7, new Peao(tabuleiro, Cores.PRETO));
+        conversorDePosicao('d', 7, new Peao(tabuleiro, Cores.PRETO));
+        conversorDePosicao('e', 7, new Peao(tabuleiro, Cores.PRETO));
+        conversorDePosicao('f', 7, new Peao(tabuleiro, Cores.PRETO));
+        conversorDePosicao('g', 7, new Peao(tabuleiro, Cores.PRETO));
+        conversorDePosicao('h', 7, new Peao(tabuleiro, Cores.PRETO));
     }
 
 

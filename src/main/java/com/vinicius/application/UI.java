@@ -48,21 +48,14 @@ public class UI {
         printaPecasCapturadas(capturada);
         System.out.println("Turno:" +  partidaXadrez.getTurno());
         if (!partidaXadrez.getXequemate()) {
-
-
             System.out.println("Aguardando jogador: " + partidaXadrez.getPlayerAtual());
             if (partidaXadrez.getCheck()) {
                 System.out.println("XEQUE!");
             }
-
-
         } else {
             System.out.println("XEQUEMATE!");
             System.out.println("vencedor: " + partidaXadrez.getPlayerAtual());
         }
-
-
-
     }
 
     public static XadrezPosicao lePosicaoXadrez(Scanner sc) {

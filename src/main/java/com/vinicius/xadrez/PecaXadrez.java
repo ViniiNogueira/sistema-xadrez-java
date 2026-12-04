@@ -7,6 +7,7 @@ import com.vinicius.jogoTabuleiro.Tabuleiro;
 public abstract class PecaXadrez extends Peca {
 
     private Cores cores;
+    private int contadorMovimentos = 0;
 
     public PecaXadrez(Tabuleiro tabuleiro, Cores color) {
         super(tabuleiro);
@@ -17,11 +18,24 @@ public abstract class PecaXadrez extends Peca {
         return cores;
     }
 
+    public int getContadorMovimentos() {
+        return contadorMovimentos;
+    }
+
+    public void incrementarMovimento() {
+        contadorMovimentos++;
+    }
+
+    public void subtraiMovimento() {
+        contadorMovimentos--;
+    }
+
+
     public XadrezPosicao getXadrezPosicao() {
         return XadrezPosicao.dePosicao(posicao);
     }
 
-    protected boolean haPecaAdversariaAqui(Posicao posicao) {
+    public boolean haPecaAdversariaAqui(Posicao posicao) {
         PecaXadrez p = (PecaXadrez) getTabuleiro().getPecas(posicao);
         return p != null &&p.getCores() != cores;
 
