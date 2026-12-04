@@ -21,6 +21,13 @@ public class PartidaXadrez {
     private List<Peca> pecaNoTabuleiro;
     private List<Peca> pecasCapturadas;
 
+    private PecaXadrez enPassant;
+    /*
+     * uma regra especial do xadrez que permite a um peão capturar um peão adversário que acabou de avançar duas casas
+     *  a partir de sua posição inicial, pousando ao lado do peão que captura
+     * */
+
+
     public PartidaXadrez() {
         tabuleiro = new Tabuleiro(8, 8);
         turno = 1;
@@ -42,8 +49,12 @@ public class PartidaXadrez {
         return check;
     }
 
-    public  boolean getXequemate() {
+    public boolean getXequemate() {
         return xequemate;
+    }
+
+    public PecaXadrez getEnPassant() {
+        return enPassant;
     }
 
     // print tabuleiro
@@ -51,7 +62,7 @@ public class PartidaXadrez {
         PecaXadrez[][] matriz = new PecaXadrez[tabuleiro.getLinhas()][tabuleiro.getColunas()];
         for (int i = 0; i < tabuleiro.getLinhas(); i++) {
             for (int j = 0; j < tabuleiro.getColunas(); j++) {
-                matriz[i][j] = (PecaXadrez) tabuleiro.getPecas(i,j);
+                matriz[i][j] = (PecaXadrez) tabuleiro.getPecas(i, j);
             }
         }
         return matriz;
@@ -64,7 +75,7 @@ public class PartidaXadrez {
         return tabuleiro.getPecas(posicao).movimentosPossiveis();
     }
 
-    public PecaXadrez executadorDeMovimentos( XadrezPosicao posicaoOrigem , XadrezPosicao posicaoFinal) {
+    public PecaXadrez executadorDeMovimentos(XadrezPosicao posicaoOrigem, XadrezPosicao posicaoFinal) {
         Posicao origem = posicaoOrigem.paraPosicao();
         Posicao finall = posicaoFinal.paraPosicao();
         //serve pra validar se a posicao de origem existe
@@ -77,13 +88,24 @@ public class PartidaXadrez {
             throw new XadrezException("vc nao pode se colocar em xeque");
         }
 
+        PecaXadrez pecaMovimentada = (PecaXadrez) tabuleiro.getPecas(finall);
+
         check = (testeCheck(oponente(playerAtual))) ? true : false;
 
 
         if (testeXequeMate(oponente(playerAtual))) {
             xequemate = true;
+        } else {
+            proximoTurno();
         }
-        proximoTurno();
+        // movimento En Passant
+        if (pecaMovimentada instanceof Peao
+                && (finall.getLinha() == origem.getLinha() - 2 || finall.getLinha() == origem.getLinha() + 2)) {
+            enPassant = pecaMovimentada;
+        } else {
+            enPassant = null;
+        }
+
         return (PecaXadrez) pecaCapturada;
     }
 
@@ -98,11 +120,11 @@ public class PartidaXadrez {
         }
 
         if (playerAtual != ((PecaXadrez) tabuleiro.getPecas(posicao)).getCores()) {
-            throw  new XadrezException("A peca escolhida nao é sua!");
+            throw new XadrezException("A peca escolhida nao é sua!");
         }
     }
 
-    private void validaPosicaoFinal(Posicao origem , Posicao finall) {
+    private void validaPosicaoFinal(Posicao origem, Posicao finall) {
         if (!tabuleiro.getPecas(origem).movimentosPossiveis(finall)) {
             throw new XadrezException("A peça escolhida nao pode se mover para a posicao de destino");
         }
@@ -113,16 +135,15 @@ public class PartidaXadrez {
         p.incrementarMovimento();
         Peca pecaCapturada = tabuleiro.removePeca(finall);
 
-        tabuleiro.lugarPeca(p ,finall);
+        tabuleiro.lugarPeca(p, finall);
 
         if (pecaCapturada != null) {
             pecaNoTabuleiro.remove(pecaCapturada);
             pecasCapturadas.add(pecaCapturada);
         }
 
-
         // Roque pequeno
-        if (p instanceof Rei && finall.getColuna() == origem.getColuna() + 2 ) {
+        if (p instanceof Rei && finall.getColuna() == origem.getColuna() + 2) {
             Posicao origemTorre = new Posicao(origem.getLinha(), origem.getColuna() + 3);
             Posicao destinoTorre = new Posicao(origem.getLinha(), origem.getColuna() + 1);
             PecaXadrez torre = (PecaXadrez) tabuleiro.removePeca(origemTorre);
@@ -131,7 +152,7 @@ public class PartidaXadrez {
         }
 
         // Roque grande
-        if (p instanceof Rei && finall.getColuna() == origem.getColuna() - 2 ) {
+        if (p instanceof Rei && finall.getColuna() == origem.getColuna() - 2) {
             Posicao origemTorre = new Posicao(origem.getLinha(), origem.getColuna() - 4);
             Posicao destinoTorre = new Posicao(origem.getLinha(), origem.getColuna() - 1);
             PecaXadrez torre = (PecaXadrez) tabuleiro.removePeca(origemTorre);
@@ -139,6 +160,21 @@ public class PartidaXadrez {
             torre.incrementarMovimento();
         }
 
+        // En Passant
+        if (p instanceof Peao) {
+            if (origem.getColuna() != finall.getColuna() && pecaCapturada == null) {
+                Posicao posicaoPeao;
+                if (p.getCores() == Cores.BRANCO) {
+                    posicaoPeao = new Posicao(finall.getLinha() + 1, finall.getColuna());
+                } else {
+                    posicaoPeao = new Posicao(finall.getLinha() - 1, finall.getColuna());
+                }
+
+                pecaCapturada = tabuleiro.removePeca(posicaoPeao);
+                pecasCapturadas.add(pecaCapturada);
+                pecaNoTabuleiro.remove(pecaCapturada);
+            }
+        }
         return pecaCapturada;
     }
 
@@ -150,10 +186,10 @@ public class PartidaXadrez {
         if (pecaCapturada != null) {
             tabuleiro.lugarPeca(pecaCapturada, finall);
             pecasCapturadas.remove(pecaCapturada);
-            pecaNoTabuleiro.remove(pecaCapturada);
+            pecaNoTabuleiro.add(pecaCapturada);
         }
 
-        if (p instanceof Rei && finall.getColuna() == origem.getColuna() + 2 ) {
+        if (p instanceof Rei && finall.getColuna() == origem.getColuna() + 2) {
             Posicao origemTorre = new Posicao(origem.getLinha(), origem.getColuna() + 3);
             Posicao destinoTorre = new Posicao(origem.getLinha(), origem.getColuna() + 1);
             PecaXadrez torre = (PecaXadrez) tabuleiro.removePeca(destinoTorre);
@@ -162,7 +198,7 @@ public class PartidaXadrez {
         }
 
         // Roque grande
-        if (p instanceof Rei && finall.getColuna() == origem.getColuna() - 2 ) {
+        if (p instanceof Rei && finall.getColuna() == origem.getColuna() - 2) {
             Posicao origemTorre = new Posicao(origem.getLinha(), origem.getColuna() - 4);
             Posicao destinoTorre = new Posicao(origem.getLinha(), origem.getColuna() - 1);
             PecaXadrez torre = (PecaXadrez) tabuleiro.removePeca(destinoTorre);
@@ -170,12 +206,31 @@ public class PartidaXadrez {
             torre.subtraiMovimento();
         }
 
+
+        // En Passant
+        if (p instanceof Peao) {
+            if (origem.getColuna() != finall.getColuna() && pecaCapturada == enPassant) {
+                PecaXadrez peao =  (PecaXadrez) tabuleiro.removePeca(finall);
+                Posicao posicaoPeao;
+                if (p.getCores() == Cores.BRANCO) {
+                    posicaoPeao = new Posicao(3, finall.getColuna());
+                } else {
+                    posicaoPeao = new Posicao(4 , finall.getColuna());
+                }
+                tabuleiro.lugarPeca(peao, posicaoPeao);
+
+                pecaCapturada = tabuleiro.removePeca(posicaoPeao);
+                pecasCapturadas.add(pecaCapturada);
+                pecaNoTabuleiro.remove(pecaCapturada);
+            }
+        }
+
     }
 
     private void proximoTurno() {
         turno++;
-        playerAtual = (playerAtual == Cores.BRANCO ) ? Cores.PRETO : Cores.BRANCO; // ternario pra alterar a cor ao passar os turnos
-                                                                                   // é simples mas funciona e é facil de implementar e alterar
+        playerAtual = (playerAtual == Cores.BRANCO) ? Cores.PRETO : Cores.BRANCO; // ternario pra alterar a cor ao passar os turnos
+        // é simples mas funciona e é facil de implementar e alterar
     }
 
     private Cores oponente(Cores c) {
@@ -183,7 +238,7 @@ public class PartidaXadrez {
     }
 
     private PecaXadrez rei(Cores c) {
-        List<Peca> list = pecaNoTabuleiro.stream().filter( x -> ( (PecaXadrez)x).getCores() == c).toList();
+        List<Peca> list = pecaNoTabuleiro.stream().filter(x -> ((PecaXadrez) x).getCores() == c).toList();
         for (Peca p : list) {
             if (p instanceof Rei) {
                 return (PecaXadrez) p;
@@ -194,7 +249,7 @@ public class PartidaXadrez {
 
     private boolean testeCheck(Cores c) {
         Posicao posicaoRei = rei(c).getXadrezPosicao().paraPosicao();
-        List<Peca> pecasOponentes = pecaNoTabuleiro.stream().filter( x -> ( (PecaXadrez)x).getCores() == oponente(c)).toList();
+        List<Peca> pecasOponentes = pecaNoTabuleiro.stream().filter(x -> ((PecaXadrez) x).getCores() == c).toList();
         for (Peca p : pecasOponentes) {
             boolean[][] mat = p.movimentosPossiveis();
             if (mat[posicaoRei.getLinha()][posicaoRei.getColuna()] == true) {
@@ -209,17 +264,17 @@ public class PartidaXadrez {
             return false;
         }
 
-        List<Peca> lista = pecaNoTabuleiro.stream().filter( x -> ( (PecaXadrez)x).getCores() == oponente(c)).toList();
+        List<Peca> lista = pecaNoTabuleiro.stream().filter(x -> ((PecaXadrez) x).getCores() == oponente(c)).toList();
         for (Peca p : lista) {
             boolean[][] mat = p.movimentosPossiveis();
-            for (int i = 0; i< tabuleiro.getLinhas(); i++){
-                for (int j = 0; j< tabuleiro.getColunas(); j++){
+            for (int i = 0; i < tabuleiro.getLinhas(); i++) {
+                for (int j = 0; j < tabuleiro.getColunas(); j++) {
                     if (mat[i][j] == true) {
                         Posicao origem = ((PecaXadrez) p).getXadrezPosicao().paraPosicao();
-                        Posicao destino = new Posicao(i,j);
-                        Peca pecaCapturada = realizaMovimento(origem,destino);
-                        boolean testecheck  = testeCheck(c);
-                        desfazerMovimento(origem,destino, pecaCapturada);
+                        Posicao destino = new Posicao(i, j);
+                        Peca pecaCapturada = realizaMovimento(origem, destino);
+                        boolean testecheck = testeCheck(c);
+                        desfazerMovimento(origem, destino, pecaCapturada);
                         if (!testecheck) {
                             return false;
                         }
@@ -232,46 +287,47 @@ public class PartidaXadrez {
 
     }
 
-    private void conversorDePosicao(char coluna, int linha , PecaXadrez peca ) {
-        tabuleiro.lugarPeca(peca , new XadrezPosicao(coluna, linha).paraPosicao());
+    private void conversorDePosicao(char coluna, int linha, PecaXadrez peca) {
+        tabuleiro.lugarPeca(peca, new XadrezPosicao(coluna, linha).paraPosicao());
         pecaNoTabuleiro.add(peca);
     }
 
-    private void inicializaPecas(){
+    private void inicializaPecas() {
+        // Pecas Brancas
         conversorDePosicao('a', 1, new Torre(tabuleiro, Cores.BRANCO));
-//        conversorDePosicao('b', 1, new Cavalo(tabuleiro, Cores.BRANCO));
-//        conversorDePosicao('c', 1, new Bispo(tabuleiro, Cores.BRANCO));
-//        conversorDePosicao('d', 1, new Rainha(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('b', 1, new Cavalo(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('c', 1, new Bispo(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('d', 1, new Rainha(tabuleiro, Cores.BRANCO));
         conversorDePosicao('e', 1, new Rei(tabuleiro, Cores.BRANCO, this));
-//        conversorDePosicao('f', 1, new Bispo(tabuleiro, Cores.BRANCO));
-//        conversorDePosicao('g', 1, new Cavalo(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('f', 1, new Bispo(tabuleiro, Cores.BRANCO));
+        conversorDePosicao('g', 1, new Cavalo(tabuleiro, Cores.BRANCO));
         conversorDePosicao('h', 1, new Torre(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('a', 2, new Peao(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('b', 2, new Peao(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('c', 2, new Peao(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('d', 2, new Peao(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('e', 2, new Peao(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('f', 2, new Peao(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('g', 2, new Peao(tabuleiro, Cores.BRANCO));
-        conversorDePosicao('h', 2, new Peao(tabuleiro, Cores.BRANCO));
-
+        // peao
+        conversorDePosicao('a', 2, new Peao(tabuleiro, Cores.BRANCO, this));
+        conversorDePosicao('b', 2, new Peao(tabuleiro, Cores.BRANCO, this));
+        conversorDePosicao('c', 2, new Peao(tabuleiro, Cores.BRANCO, this));
+        conversorDePosicao('d', 2, new Peao(tabuleiro, Cores.BRANCO, this));
+        conversorDePosicao('e', 2, new Peao(tabuleiro, Cores.BRANCO, this));
+        conversorDePosicao('f', 2, new Peao(tabuleiro, Cores.BRANCO, this));
+        conversorDePosicao('g', 2, new Peao(tabuleiro, Cores.BRANCO, this));
+        conversorDePosicao('h', 2, new Peao(tabuleiro, Cores.BRANCO, this));
+        // Pecas Pretas
         conversorDePosicao('a', 8, new Torre(tabuleiro, Cores.PRETO));
-//        conversorDePosicao('b', 8, new Cavalo(tabuleiro, Cores.PRETO));
-//        conversorDePosicao('c', 8, new Bispo(tabuleiro, Cores.PRETO));
-//        conversorDePosicao('d', 8, new Rainha(tabuleiro, Cores.PRETO));
+        conversorDePosicao('b', 8, new Cavalo(tabuleiro, Cores.PRETO));
+        conversorDePosicao('c', 8, new Bispo(tabuleiro, Cores.PRETO));
+        conversorDePosicao('d', 8, new Rainha(tabuleiro, Cores.PRETO));
         conversorDePosicao('e', 8, new Rei(tabuleiro, Cores.PRETO, this));
-//        conversorDePosicao('f', 8, new Bispo(tabuleiro, Cores.PRETO));
-//        conversorDePosicao('g', 8, new Cavalo(tabuleiro, Cores.PRETO));
+        conversorDePosicao('f', 8, new Bispo(tabuleiro, Cores.PRETO));
+        conversorDePosicao('g', 8, new Cavalo(tabuleiro, Cores.PRETO));
         conversorDePosicao('h', 8, new Torre(tabuleiro, Cores.PRETO));
-        conversorDePosicao('a', 7, new Peao(tabuleiro, Cores.PRETO));
-        conversorDePosicao('b', 7, new Peao(tabuleiro, Cores.PRETO));
-        conversorDePosicao('c', 7, new Peao(tabuleiro, Cores.PRETO));
-        conversorDePosicao('d', 7, new Peao(tabuleiro, Cores.PRETO));
-        conversorDePosicao('e', 7, new Peao(tabuleiro, Cores.PRETO));
-        conversorDePosicao('f', 7, new Peao(tabuleiro, Cores.PRETO));
-        conversorDePosicao('g', 7, new Peao(tabuleiro, Cores.PRETO));
-        conversorDePosicao('h', 7, new Peao(tabuleiro, Cores.PRETO));
+        // peao
+        conversorDePosicao('a', 7, new Peao(tabuleiro, Cores.PRETO, this));
+        conversorDePosicao('b', 7, new Peao(tabuleiro, Cores.PRETO, this));
+        conversorDePosicao('c', 7, new Peao(tabuleiro, Cores.PRETO, this));
+        conversorDePosicao('d', 7, new Peao(tabuleiro, Cores.PRETO, this));
+        conversorDePosicao('e', 7, new Peao(tabuleiro, Cores.PRETO, this));
+        conversorDePosicao('f', 7, new Peao(tabuleiro, Cores.PRETO, this));
+        conversorDePosicao('g', 7, new Peao(tabuleiro, Cores.PRETO, this));
+        conversorDePosicao('h', 7, new Peao(tabuleiro, Cores.PRETO, this));
     }
-
-
 }
