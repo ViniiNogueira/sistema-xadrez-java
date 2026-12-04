@@ -22,19 +22,21 @@ public abstract class PecaXadrez extends Peca {
         return contadorMovimentos;
     }
 
+    // contagem de movimentos comeca em zero e vai adicionando movimentos
     public void incrementarMovimento() {
         contadorMovimentos++;
     }
 
+    // contagem de movimentos comeca em zero e subtrai movimento caso seja algo errado
     public void subtraiMovimento() {
         contadorMovimentos--;
     }
-
 
     public XadrezPosicao getXadrezPosicao() {
         return XadrezPosicao.dePosicao(posicao);
     }
 
+    // verifica se tem peca adversaria na posicao informada
     public boolean haPecaAdversariaAqui(Posicao posicao) {
         PecaXadrez p = (PecaXadrez) getTabuleiro().getPecas(posicao);
         return p != null &&p.getCores() != cores;
