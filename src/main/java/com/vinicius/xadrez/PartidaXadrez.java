@@ -6,6 +6,7 @@ import com.vinicius.jogoTabuleiro.Posicao;
 import com.vinicius.jogoTabuleiro.Tabuleiro;
 import com.vinicius.xadrez.pecas.*;
 
+import java.security.InvalidParameterException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,12 +22,8 @@ public class PartidaXadrez {
     private List<Peca> pecaNoTabuleiro;
     private List<Peca> pecasCapturadas;
 
-    private PecaXadrez enPassant;
-    /*
-     * uma regra especial do xadrez que permite a um peão capturar um peão adversário que acabou de avançar duas casas
-     *  a partir de sua posição inicial, pousando ao lado do peão que captura
-     * */
-
+    private PecaXadrez enPassant; // uma regra especial do xadrez que permite a um peão capturar um peão adversário que acabou de avançar duas casas a partir de sua posição inicial, pousando ao lado do peão que captura
+    private PecaXadrez promocao; // quando o peao chega ao final do tabuleiro e ele pode virar uma outra peca (Torre, Rainha, Cavalo ou Bispo)
 
     public PartidaXadrez() {
         tabuleiro = new Tabuleiro(8, 8);
@@ -55,6 +52,10 @@ public class PartidaXadrez {
 
     public PecaXadrez getEnPassant() {
         return enPassant;
+    }
+
+    public PecaXadrez getPromocao() {
+        return promocao;
     }
 
     // print tabuleiro
@@ -90,8 +91,16 @@ public class PartidaXadrez {
 
         PecaXadrez pecaMovimentada = (PecaXadrez) tabuleiro.getPecas(finall);
 
-        check = (testeCheck(oponente(playerAtual))) ? true : false;
+        // promocao
+        promocao = null;
+        if (pecaMovimentada instanceof Peao) {
+            if (pecaMovimentada.getCores() == Cores.BRANCO && finall.getLinha() == 0 || pecaMovimentada.getCores() == Cores.PRETO && finall.getLinha() == 7) {
+                promocao = (PecaXadrez) tabuleiro.getPecas(finall);
+                promocao = alteraPecaPromovida("Q");
+            }
+        }
 
+        check = (testeCheck(oponente(playerAtual))) ? true : false;
 
         if (testeXequeMate(oponente(playerAtual))) {
             xequemate = true;
@@ -107,6 +116,34 @@ public class PartidaXadrez {
         }
 
         return (PecaXadrez) pecaCapturada;
+    }
+
+    public PecaXadrez alteraPecaPromovida(String tipoPeca) {
+        if (promocao == null) {
+            throw new IllegalArgumentException("Nao ha peça para ser modificada");
+        }
+
+        // veririca se a letra esta dentro dos parametros  (se é bispo, cavalo, torre ou rainha)
+        if (!tipoPeca.equals("B") && !tipoPeca.equals("C") &&  !tipoPeca.equals("T") && !tipoPeca.equals("Q")) {
+            throw new InvalidParameterException("Tipo invalido, escolha entre: bispo, cavalo, torre ou rainha");
+        }
+
+        Posicao p = promocao.getXadrezPosicao().paraPosicao();
+        Peca peca = tabuleiro.removePeca(p);
+        pecaNoTabuleiro.remove(peca);
+
+        PecaXadrez pecaNova = pecaNova(tipoPeca,promocao.getCores());
+        tabuleiro.lugarPeca(pecaNova, p);
+        pecaNoTabuleiro.add(pecaNova);
+
+        return pecaNova;
+    }
+
+    private PecaXadrez pecaNova(String tipoPeca, Cores cores) {
+        if (tipoPeca.equals("B")) return new Bispo(tabuleiro, cores);
+        if (tipoPeca.equals("C")) return new Cavalo(tabuleiro, cores);
+        if (tipoPeca.equals("T")) return new Torre(tabuleiro, cores);
+        return new Rainha(tabuleiro, cores);
     }
 
     //metodo auxiliar

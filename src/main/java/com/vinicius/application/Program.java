@@ -38,6 +38,14 @@ public class Program {
                     if (pecaCapturada != null) {
                         capturada.add(pecaCapturada);
                     }
+
+                    if (partidaXadrez.getPromocao() != null) {
+                        System.out.println("Entre com a peca (Bispo, Cavalo, Torre ou Rainha B/C/T/Q)");
+                        String tipo = sc.nextLine();
+                        partidaXadrez.alteraPecaPromovida(tipo);
+                    }
+
+
                 } catch (XadrezException | InputMismatchException e) {
                     System.out.println(e.getMessage());
                     sc.nextLine();
