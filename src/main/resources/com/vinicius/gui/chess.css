@@ -188,6 +188,28 @@
     -fx-border-radius: 7px;
 }
 
+.restart-button {
+    -fx-background-color: #3b2d25;
+    -fx-background-radius: 7px;
+    -fx-border-color: #6a4b39;
+    -fx-border-radius: 7px;
+    -fx-text-fill: #fff1d6;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-padding: 10px 14px;
+    -fx-cursor: hand;
+}
+
+.restart-button:hover {
+    -fx-background-color: #574031;
+    -fx-border-color: #d0724b;
+}
+
+.restart-button:focused {
+    -fx-border-color: #e9b37c;
+    -fx-border-width: 2px;
+}
+
 .promotion-overlay {
     -fx-background-color: rgba(23, 17, 14, 0.82);
     -fx-padding: 16px;

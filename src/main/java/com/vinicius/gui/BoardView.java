@@ -4,12 +4,15 @@ import com.vinicius.xadrez.PecaXadrez;
 import javafx.geometry.VPos;
 import javafx.geometry.Point2D;
 import javafx.scene.image.ImageView;
+import javafx.scene.Node;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 
 import java.util.function.BiConsumer;
+import java.util.ArrayList;
+import java.util.List;
 
 public class BoardView extends Region {
     private static final double LABEL_GUTTER = 24;
@@ -88,6 +91,16 @@ public class BoardView extends Region {
         requestLayout();
     }
 
+    public List<Node> counterRotationNodes() {
+        List<Node> nodes = new ArrayList<>(80);
+        for (SquareView[] row : squares) {
+            for (SquareView square : row) nodes.add(square.pieceImageNode());
+        }
+        nodes.addAll(List.of(rankLabels));
+        nodes.addAll(List.of(fileLabels));
+        return nodes;
+    }
+
     public void hidePieceAt(int row, int column) {
         squares[row][column].setPieceVisible(false);
     }
@@ -148,12 +161,17 @@ public class BoardView extends Region {
         for (int displayed = 0; displayed < 8; displayed++) {
             int rank = flipped ? 7 - displayed : displayed;
             int file = flipped ? 7 - displayed : displayed;
-            rankLabels[displayed].setText(Integer.toString(8 - rank));
-            rankLabels[displayed].resizeRelocate(left - LABEL_GUTTER, top + displayed * cell + cell / 2 - 8,
+            int labelIndex = flipped ? 7 - displayed : displayed;
+            Text rankLabel = rankLabels[labelIndex];
+            rankLabel.setText(Integer.toString(8 - rank));
+            double rankX = flipped ? left + boardSize + 5 : left - LABEL_GUTTER;
+            rankLabel.resizeRelocate(rankX, top + displayed * cell + cell / 2 - 8,
                     LABEL_GUTTER - 5, 16);
-            fileLabels[displayed].setText(Character.toString((char) ('a' + file)));
-            fileLabels[displayed].resizeRelocate(left + displayed * cell + cell / 2 - 8,
-                    top + boardSize + 5, 16, LABEL_GUTTER - 5);
+            Text fileLabel = fileLabels[labelIndex];
+            fileLabel.setText(Character.toString((char) ('a' + file)));
+            double fileY = flipped ? top - LABEL_GUTTER : top + boardSize + 5;
+            fileLabel.resizeRelocate(left + displayed * cell + cell / 2 - 8,
+                    fileY, 16, LABEL_GUTTER - 5);
 
             for (int displayedColumn = 0; displayedColumn < 8; displayedColumn++) {
                 int row = flipped ? 7 - displayed : displayed;

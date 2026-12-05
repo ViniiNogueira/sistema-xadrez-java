@@ -7,7 +7,6 @@ import com.vinicius.xadrez.PecaXadrez;
 import com.vinicius.xadrez.XadrezPosicao;
 import com.vinicius.xadrez.pecas.Peao;
 import com.vinicius.xadrez.pecas.Rei;
-import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -17,7 +16,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +25,7 @@ public class GameScreen extends StackPane {
     private final List<PecaXadrez> captured = new ArrayList<>();
     private final BoardView board = new BoardView(this::handleSquareClick);
     private final MoveAnimator moveAnimator = new MoveAnimator();
+    private final BoardFlipAnimator boardFlipAnimator = new BoardFlipAnimator();
     private final PromotionPopup promotionPopup = new PromotionPopup();
     private final SidePanel sidePanel = new SidePanel();
     private final Label checkBanner = new Label();
@@ -37,6 +36,7 @@ public class GameScreen extends StackPane {
     private int selectedColumn = -1;
     private String feedback;
     private boolean moveAnimating;
+    private boolean flipAnimating;
 
     public GameScreen() {
         getStyleClass().add("app-shell");
@@ -62,6 +62,7 @@ public class GameScreen extends StackPane {
         HBox.setHgrow(boardArea, Priority.ALWAYS);
         layout.setCenter(content);
         getChildren().add(layout);
+        sidePanel.setOnRestart(this::restart);
         buildFinalOverlay();
         refresh();
     }
@@ -84,7 +85,7 @@ public class GameScreen extends StackPane {
     }
 
     private void handleSquareClick(int row, int column) {
-        if (moveAnimating || promotionPopup.isVisible() || game.getXequemate()) return;
+        if (moveAnimating || flipAnimating || promotionPopup.isVisible() || game.getXequemate()) return;
         PecaXadrez piece = game.getPeca()[row][column];
         if (selectedRow < 0) {
             selectPiece(row, column, piece);
@@ -175,31 +176,26 @@ public class GameScreen extends StackPane {
         feedback = null;
         refresh();
         boolean shouldFlip = game.getPlayerAtual() == Cores.PRETO;
-        if (!game.getXequemate() && shouldFlip != wasFlipped) animateOrientation(shouldFlip);
+        if (!game.getXequemate() && shouldFlip != wasFlipped) {
+            flipAnimating = true;
+            boardFlipAnimator.play(board, shouldFlip, () -> flipAnimating = false);
+        }
         if (game.getXequemate()) showWinner();
     }
 
-    private void animateOrientation(boolean flipped) {
-        FadeTransition fadeOut = new FadeTransition(Duration.millis(135), board);
-        fadeOut.setToValue(0.42);
-        fadeOut.setOnFinished(event -> {
-            board.setFlipped(flipped);
-            refreshBoard();
-            FadeTransition fadeIn = new FadeTransition(Duration.millis(185), board);
-            fadeIn.setFromValue(0.42);
-            fadeIn.setToValue(1);
-            fadeIn.play();
-        });
-        fadeOut.play();
-    }
-
     private void restart() {
+        moveAnimator.stop(board);
+        boardFlipAnimator.stop(board);
+        promotionPopup.dismiss();
+        sidePanel.resetRestartConfirmation();
+        moveAnimating = false;
+        flipAnimating = false;
         game = new PartidaXadrez();
         captured.clear();
         clearSelection();
         feedback = null;
         board.setFlipped(false);
-        board.setOpacity(1);
+        board.layout();
         finalOverlay.setVisible(false);
         finalOverlay.setManaged(false);
         refresh();

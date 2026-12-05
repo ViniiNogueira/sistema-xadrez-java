@@ -11,6 +11,7 @@ import javafx.util.Duration;
 import java.util.List;
 
 public class MoveAnimator {
+    private ParallelTransition activeAnimation;
     public record Square(int row, int column) {
     }
 
@@ -32,8 +33,18 @@ public class MoveAnimator {
         for (Square square : hiddenSquares) board.hidePieceAt(square.row(), square.column());
         animation.setOnFinished(event -> {
             board.finishAnimation();
+            activeAnimation = null;
             onFinished.run();
         });
+        activeAnimation = animation;
         animation.play();
+    }
+
+    public void stop(BoardView board) {
+        if (activeAnimation != null) {
+            activeAnimation.stop();
+            activeAnimation = null;
+        }
+        board.finishAnimation();
     }
 }

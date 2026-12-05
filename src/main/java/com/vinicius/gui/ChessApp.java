@@ -8,7 +8,7 @@ public class ChessApp extends Application {
 
     @Override
     public void start(Stage stage) {
-        Scene scene = new Scene(new GameScreen(), 1240, 860);
+        Scene scene = new Scene(new GameScreen(), 1240, 760);
         scene.getStylesheets().add(getClass().getResource("/com/vinicius/gui/chess.css").toExternalForm());
         stage.setTitle("Xadrez");
         stage.setMinWidth(900);

@@ -18,6 +18,7 @@ import java.util.function.Consumer;
 
 public class PromotionPopup extends StackPane {
     private final VBox card = new VBox(16);
+    private ParallelTransition entranceAnimation;
 
     public PromotionPopup() {
         getStyleClass().add("promotion-overlay");
@@ -55,13 +56,20 @@ public class PromotionPopup extends StackPane {
         ScaleTransition scale = new ScaleTransition(Duration.millis(170), card);
         scale.setToX(1);
         scale.setToY(1);
-        new ParallelTransition(fade, scale).play();
+        entranceAnimation = new ParallelTransition(fade, scale);
+        entranceAnimation.play();
     }
 
     public void dismiss() {
+        if (entranceAnimation != null) {
+            entranceAnimation.stop();
+            entranceAnimation = null;
+        }
         setVisible(false);
         setManaged(false);
         setOpacity(0);
+        card.setScaleX(1);
+        card.setScaleY(1);
     }
 
     private void addOption(GridPane options, Cores color, String name, String choice, String imageType,

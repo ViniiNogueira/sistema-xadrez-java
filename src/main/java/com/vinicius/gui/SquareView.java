@@ -3,6 +3,7 @@ package com.vinicius.gui;
 import com.vinicius.xadrez.PecaXadrez;
 import javafx.geometry.Pos;
 import javafx.scene.AccessibleRole;
+import javafx.scene.Node;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Circle;
@@ -56,6 +57,10 @@ public class SquareView extends StackPane {
 
     public void setPieceVisible(boolean visible) {
         pieceView.setVisible(visible);
+    }
+
+    public Node pieceImageNode() {
+        return pieceView;
     }
 
     public void setSelected(boolean selected) {
